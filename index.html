@@ -1,1 +1,430 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>로봇청소기 DB</title><style>body{font-family:system-ui;margin:0;background:#f6f7f9}header{background:#fff;padding:20px;position:sticky;top:0}input{width:100%;padding:12px;border:1px solid #ddd;border-radius:24px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;padding:20px}.card{background:#fff;border-radius:16px;padding:16px}.price{font-size:20px;font-weight:700}a.btn{display:inline-block;background:#111;color:#fff;padding:8px 12px;border-radius:8px;text-decoration:none;margin-top:8px}</style></head><body><header><h1>로봇청소기 DB</h1><input id="q" placeholder="모델 검색"></header><div class="grid" id="g"></div><script>let M=[];fetch('data.json').then(r=>r.json()).then(d=>{M=d;render()});function render(){let q=document.getElementById('q').value.toLowerCase();g.innerHTML=M.filter(m=>(m.brand+m.model).toLowerCase().includes(q)).map(m=>`<div class="card"><b>${m.brand} ${m.model}</b><p>${m.feature||''}</p><p>흡입력 ${m.suctionPa||'-'}Pa · 높이 ${m.heightCm||'-'}cm</p><p class="price">${m.coupangPriceKrw?m.coupangPriceKrw.toLocaleString()+'원':''}</p>${m.coupangUrl?`<a class="btn" href="${m.coupangUrl}">쿠팡에서 보기</a>`:''}</div>`).join('')}q.oninput=render</script></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇청소기 DB — 스펙·가격 비교</title>
+<meta name="description" content="제조사 공식 홈페이지로 검증한 로봇청소기 스펙과 쿠팡·네이버 가격을 모델별로 비교합니다.">
+<style>
+:root{color-scheme:light dark;--bg:#fff;--surface:#fff;--text:#111;--dim:#888;--line:rgba(0,0,0,.07);--accent:#0064ff;--red:#e60023;--soft:#f7f7f8;--banner:#eef4ff;--banner-dim:#4a5a75}
+@media(prefers-color-scheme:dark){:root{--bg:#101012;--surface:#1b1b1e;--text:#f2f2f4;--dim:#9a9aa2;--line:rgba(255,255,255,.1);--accent:#4d94ff;--soft:rgba(255,255,255,.06);--banner:#16233a;--banner-dim:#a9bedd}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:2rem}a{color:inherit}
+.wrap{max-width:72rem;margin:0 auto;padding:0 1rem}
+header{position:sticky;top:0;z-index:30;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--bg) 95%,transparent);backdrop-filter:blur(8px)}
+.head-top{display:flex;align-items:center;gap:.75rem;padding-top:.75rem}
+.logo{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:0}.logo span{color:var(--accent)}
+nav{margin-left:auto;display:flex;gap:1rem;font-size:13px;font-weight:600;color:var(--dim)}
+nav button{font-weight:600;color:var(--dim);padding:0}nav button.on{font-weight:800;color:var(--red)}nav button:disabled{opacity:.4;cursor:default}
+.search{position:relative;padding:.75rem 0}
+.search svg{position:absolute;left:1rem;top:50%;transform:translateY(-50%);color:var(--accent)}
+.search input{width:100%;border:2px solid var(--accent);border-radius:999px;background:var(--surface);color:var(--text);padding:.65rem 1rem .65rem 2.75rem;font-size:15px;font-weight:500;outline:none}
+main{padding-bottom:8rem}
+.notice{margin-top:.75rem;border-radius:.75rem;background:#fff7e0;color:#7a5b00;padding:.6rem 1rem;font-size:14px;font-weight:600}
+@media(prefers-color-scheme:dark){.notice{background:#2e270f;color:#ffd970}}
+.banner{margin-top:1rem;border-radius:1rem;background:var(--banner);padding:1rem 1.25rem}
+.banner h1{margin:0;font-size:1.15rem;font-weight:800;line-height:1.35}
+.banner p{margin:.25rem 0 0;font-size:14px;color:var(--banner-dim)}
+.stats{display:flex;flex-wrap:wrap;gap:.25rem 1.5rem;margin:.75rem 0 0;font-size:14px}
+.stats div{display:flex;gap:.4rem;align-items:baseline}.stats dt{color:var(--banner-dim);opacity:.8}.stats dd{margin:0;font-weight:800}
+.brands{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.25rem}
+.brand-chip{border:1px solid var(--line);border-radius:999px;padding:.45rem 1rem;font-size:14px;font-weight:700;background:var(--surface)}
+.brand-chip.on{background:var(--text);color:var(--bg);border-color:var(--text)}
+.hotdeals{margin-top:1.5rem}.hotdeals h2{margin:0;font-size:1rem;font-weight:800;color:var(--red)}
+.hotdeal-grid{display:grid;gap:.5rem;margin-top:.75rem}
+@media(min-width:640px){.hotdeal-grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.hotdeal-grid{grid-template-columns:repeat(3,1fr)}}
+.hotdeal-card{display:block;text-decoration:none;border:1px solid #ffd7dd;background:#fff5f6;border-radius:1rem;padding:.75rem 1rem}
+@media(prefers-color-scheme:dark){.hotdeal-card{border-color:#4a232a;background:#241417}}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1.5rem;border-bottom:1px solid var(--line);padding-bottom:.75rem}
+.toolbar .count{font-size:14px;color:var(--dim);margin:0}.toolbar .count b{color:var(--text);font-weight:800}
+.toolbar .right{margin-left:auto;display:flex;align-items:center;gap:.5rem}
+.filter-btn{display:flex;align-items:center;gap:.35rem;border:1px solid var(--line);border-radius:999px;padding:.45rem .9rem;font-size:13px;font-weight:700}
+.filter-btn.on{background:var(--text);color:var(--bg)}
+select{border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--text);padding:.45rem .75rem;font-size:13px;font-weight:700;outline:none}
+.filters{border-bottom:1px solid var(--line);padding:1rem 0}
+.filter-group{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;padding:.35rem 0}
+.filter-group .t{width:5rem;flex:none;font-size:13px;font-weight:800}
+.fchip{border-radius:999px;padding:.35rem .75rem;font-size:13px;font-weight:600;background:var(--soft);color:var(--dim)}
+.fchip.on{background:var(--accent);color:#fff}
+.clear{font-size:13px;font-weight:700;color:var(--accent);text-decoration:underline;padding:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.75rem .75rem;padding-top:1.25rem}
+@media(min-width:640px){.grid{gap:1.75rem 1rem}}
+@media(min-width:768px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:1280px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card{display:flex;flex-direction:column;min-width:0}
+.photo-box{position:relative}
+.photo-btn{display:block;width:100%;overflow:hidden;border-radius:1rem;padding:0}
+.photo{width:100%;aspect-ratio:1;object-fit:contain;background:#fafafa;padding:.75rem;display:block}
+.photo-fallback{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:var(--soft)}
+.badges{position:absolute;left:.5rem;top:.5rem;display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;pointer-events:none}
+.badge{border-radius:.375rem;padding:.15rem .4rem;font-size:11px;font-weight:800;color:#fff}
+.badge.hot{background:var(--red)}.badge.pct{background:#111}
+.compare-btn{position:absolute;right:.5rem;top:.5rem;border-radius:999px;padding:.35rem .6rem;font-size:12px;font-weight:800;background:rgba(255,255,255,.95);color:#333;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.compare-btn.on{background:var(--accent);color:#fff}
+.card-body{display:flex;flex:1;flex-direction:column;padding:.75rem .1rem 0}
+.meta{display:flex;flex-wrap:wrap;gap:.15rem .5rem;font-size:12px;color:var(--dim);margin:0;align-items:center}
+.meta .brand{font-weight:700}
+.verified{font-weight:700;color:#0a7d42}.unverified{font-weight:600;color:#b07d10}
+.model-name{margin-top:.25rem;text-align:left;font-size:15px;font-weight:600;line-height:1.35;min-height:2.7em;padding:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.feature{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.spec-mini{margin:.6rem 0 0;display:grid;grid-template-columns:1fr 1fr;gap:.25rem .5rem;border-radius:.75rem;background:var(--soft);padding:.5rem .6rem;font-size:11px}
+.spec-mini dt{color:var(--dim)}.spec-mini dd{margin:0;font-size:12px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.caps{list-style:none;display:flex;flex-wrap:wrap;gap:.25rem;margin:.5rem 0 0;padding:0}
+.caps li{border:1px solid var(--line);border-radius:999px;padding:.1rem .4rem;font-size:10px;font-weight:600;color:var(--dim)}
+.price-zone{margin-top:auto;padding-top:.75rem}
+.strike{font-size:12px;color:var(--dim);margin:0}.strike s{font-variant-numeric:tabular-nums}
+.main-price{display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem;margin:0}
+.main-price .pct{font-size:1.15rem;font-weight:800;color:var(--red)}
+.main-price .won{font-size:1.15rem;font-weight:800;font-variant-numeric:tabular-nums}
+.main-price .label{font-size:11px;font-weight:600;color:var(--dim)}
+.price-note{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.buy{display:grid;gap:.4rem;padding-top:.5rem}
+.buy-hot{display:flex;flex-wrap:wrap;gap:.15rem .5rem;align-items:center;border-radius:.75rem;background:var(--red);color:#fff;font-weight:800;text-decoration:none;padding:.5rem .65rem;font-size:12px}
+.buy-hot .title{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.buy-shops{display:grid;gap:.4rem}
+.buy-shops.large{grid-template-columns:1fr 1fr}
+.shop{border:1px solid var(--line);border-radius:.75rem;padding:.5rem .75rem;text-decoration:none;display:block;text-align:left}
+.shop.lowest{border-color:var(--accent);background:var(--banner)}
+.shop.disabled{opacity:.5}
+.shop .row{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.shop .name{font-size:12px;font-weight:700;color:var(--dim);display:flex;align-items:center;gap:.25rem}
+.lowest-tag{background:var(--red);color:#fff;border-radius:.25rem;padding:0 .25rem;font-size:9px;font-weight:800}
+.shop .price{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.shop.large{padding:.6rem .9rem}.shop.large .name{font-size:13px}.shop.large .price{display:block;font-size:1rem;line-height:1.25}
+.shop .checked{display:block;font-size:11px;color:var(--dim);font-weight:500}
+.buy-empty{font-size:12px;color:var(--dim);margin:0}
+.card-foot{display:flex;align-items:center;justify-content:space-between;padding-top:.4rem;font-size:11px;color:var(--dim)}
+.pagination{display:flex;justify-content:center;align-items:center;gap:.25rem;padding-top:2rem}
+.page-btn{display:flex;height:2.25rem;min-width:2.25rem;align-items:center;justify-content:center;border-radius:999px;padding:0 .5rem;font-size:14px;font-weight:700;color:var(--dim)}
+.page-btn.on{background:var(--text);color:var(--bg)}
+.page-btn.nav{border:1px solid var(--line)}.page-btn:disabled{opacity:.35}
+.disclosure{padding-top:1.5rem;font-size:12px;line-height:1.6;color:var(--dim)}
+.latest{margin-top:2.5rem}.latest h2,.guide h2{font-size:1rem;font-weight:800;margin:0}
+.latest ul{list-style:none;margin:.75rem 0 0;padding:0;display:grid;gap:0 1.5rem}
+@media(min-width:640px){.latest ul{grid-template-columns:1fr 1fr}}
+.latest li{border-bottom:1px solid var(--line)}
+.latest button{display:flex;width:100%;align-items:center;gap:.75rem;padding:.6rem 0;text-align:left}
+.latest img,.latest .thumb-fallback{width:3rem;height:3rem;border-radius:.5rem;object-fit:contain;background:#fafafa;flex:none;display:flex;align-items:center;justify-content:center}
+.latest .info{flex:1;min-width:0}.latest .name{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.latest .sub{display:block;font-size:12px;color:var(--dim)}
+.latest .launch{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;flex:none}
+.guide{margin-top:2.5rem;border-radius:1rem;background:var(--soft);padding:1rem 1.25rem}
+.guide h2{font-size:14px}.guide p{margin:.4rem 0 0;font-size:13px;line-height:1.65;color:var(--dim)}
+.empty{border-radius:1rem;background:var(--soft);padding:2rem;text-align:center;font-weight:600}
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:30;border-top:1px solid var(--line);background:color-mix(in srgb,var(--bg) 97%,transparent);backdrop-filter:blur(8px);box-shadow:0 -4px 24px rgba(0,0,0,.08)}
+.tray .wrap{display:flex;align-items:center;gap:.5rem;padding-top:.75rem;padding-bottom:calc(.75rem + env(safe-area-inset-bottom))}
+.tray p{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:700;margin:0}
+.tray p span{font-weight:500;color:var(--dim);margin-left:.5rem}
+.btn{border-radius:999px;padding:.5rem 1rem;font-size:14px;font-weight:700}
+.btn.outline{border:1px solid var(--line)}
+.btn.solid{background:var(--text);color:var(--bg);font-weight:800;padding:.5rem 1.25rem}
+.btn:disabled{opacity:.35}
+.modal-bg{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;background:rgba(0,0,0,.5)}
+@media(min-width:640px){.modal-bg{align-items:center;justify-content:center}}
+.modal{max-height:92dvh;width:100%;overflow-y:auto;border-radius:1.5rem 1.5rem 0 0;background:var(--surface);padding:1.25rem;padding-bottom:calc(1.25rem + env(safe-area-inset-bottom))}
+@media(min-width:640px){.modal{max-width:42rem;border-radius:1.5rem}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.75rem}
+.modal-head h2{margin:0;font-size:1.1rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.close{width:2.25rem;height:2.25rem;flex:none;border-radius:999px;background:var(--soft);font-weight:800}
+.detail-photo{position:relative;overflow:hidden;border-radius:1rem}
+.detail-photo img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fafafa;padding:1rem;display:block}
+.detail-photo .photo-fallback{aspect-ratio:4/3}
+.detail-photo .badge{position:absolute;left:.75rem;top:.75rem}
+.detail-feature{margin:.25rem 0 0;font-size:15px;font-weight:600;line-height:1.4}
+.price-box{margin-top:1rem;border-radius:1rem;background:var(--soft);padding:1rem}
+.price-box .main-price .won,.price-box .main-price .pct{font-size:1.5rem}
+.detail-rows{margin-top:.5rem;border:1px solid var(--line);border-radius:1rem;overflow:hidden}
+.detail-row{display:grid;grid-template-columns:110px 1fr;gap:.5rem;padding:.6rem .9rem;font-size:14px}
+.detail-row:nth-child(even){background:var(--soft)}
+.detail-row dt{font-weight:700;color:var(--dim)}.detail-row dd{margin:0;font-weight:500;overflow-wrap:anywhere}
+.source{margin-top:.75rem;font-size:14px}.source a{color:var(--accent);font-weight:600;overflow-wrap:anywhere}
+table.compare{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px}
+@media(min-width:640px){table.compare{font-size:14px}}
+table.compare th,table.compare td{padding:.5rem;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+table.compare tbody tr:nth-child(even){background:var(--soft)}
+table.compare th.row-label{font-weight:700;color:var(--dim)}
+table.compare img{width:100%;aspect-ratio:1;object-fit:contain;background:#fafafa;border-radius:.75rem;padding:.4rem;display:block}
+table.compare .c-brand{display:block;margin-top:.4rem;font-size:11px;font-weight:700;color:var(--dim)}
+table.compare .c-model{display:block;font-weight:800;line-height:1.3}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="head-top">
+      <p class="logo">로봇청소기<span>DB</span></p>
+      <nav aria-label="주요 메뉴">
+        <button type="button" id="nav-hotdeal">핫딜</button>
+        <button type="button" id="nav-compare" disabled>사양비교</button>
+      </nav>
+    </div>
+    <div class="search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <label class="sr-only" for="search-name">모델 검색</label>
+      <input id="search-name" type="search" placeholder="모델명을 검색해 보세요  예: S10, 디봇, 스팀">
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="notice"></div>
+  <section class="banner" aria-label="안내">
+    <h1 id="banner-title">로봇청소기, 스펙부터 가격까지 한 번에 비교</h1>
+    <p>제조사 공식 홈페이지로 검증한 스펙과 쿠팡·네이버 가격을 모델별로 모았어요.</p>
+    <dl class="stats" id="stats"></dl>
+  </section>
+  <section aria-label="브랜드 선택"><div class="brands" id="brands"></div></section>
+  <div id="hotdeals"></div>
+  <div class="toolbar">
+    <p class="count" id="count"></p>
+    <div class="right">
+      <button type="button" class="filter-btn" id="filter-toggle" aria-expanded="false">필터</button>
+      <label><span class="sr-only">정렬</span>
+        <select id="sort" aria-label="정렬"></select>
+      </label>
+    </div>
+  </div>
+  <div id="filters"></div>
+  <section aria-label="모델 목록">
+    <div id="grid"></div>
+    <div id="pagination"></div>
+    <p class="disclosure">쿠팡·네이버 버튼은 쿠팡 파트너스 및 네이버 쇼핑 커넥트 활동의 일환으로, 구매 시 일정액의 수수료를 제공받을 수 있습니다. 표시 가격은 확인일 기준이라 실제 판매가와 다를 수 있어요.</p>
+  </section>
+  <div id="latest"></div>
+  <section class="guide" aria-label="스펙 읽는 법">
+    <h2>스펙 읽는 법</h2>
+    <p>스펙은 제조사 공식 홈페이지와 대조해 검증했어요(카드의 공식 검증 표시). 공식 한국 페이지가 없는 모델은 그렇게 표시했어요. 본체 높이는 라이다 수납 시 최소 높이, 로보락 사용시간은 공식 저소음 모드 기준이에요. 흡입력 Pa는 제조사 실험실 수치라 브랜드끼리 그대로 비교하기 어렵고, 삼성·LG는 W로 표기해 Pa 순위에서 제외했어요. AI 장애물회피는 AI 사물인식만 해당해요(구조광 회피 제외).</p>
+  </section>
+</main>
+<div id="tray"></div>
+<div id="modal-root"></div>
+<script>
+"use strict";
+const SORTS=[["release","출시일순"],["suction","흡입력순"],["lowest","쿠팡·네이버 최저가순"],["priceAsc","출시가격 낮은순"],["priceDesc","출시가격 높은순"],["height","본체 낮은순"],["runtime","사용시간순"],["threshold","문턱 높은순"],["name","이름순"]];
+const DOCK_FILTERS=[["autoEmpty","자동 먼지비움"],["hotWash","온수 걸레세척"],["heatedDry","열풍·온풍 건조"],["steam","스팀 살균"],["plumbing","직배수(급배수)형"],["aiAvoid","AI 장애물회피"]];
+const MOP_FILTERS=["회전","진동","롤러"];
+const PAGE_SIZE=12;
+const state={models:[],query:"",brand:null,sort:"release",dock:new Set(),mops:new Set(),hotdealOnly:false,linkedOnly:false,showFilters:false,page:1,compareIds:[],notice:""};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=(n,suffix="")=>n==null?"—":n.toLocaleString("ko-KR")+suffix;
+const won=n=>n==null?"가격 미확인":n.toLocaleString("ko-KR")+"원";
+const manwon=n=>{const v=n/10000;return (Number.isInteger(v)?v.toLocaleString("ko-KR"):v.toFixed(1))+"만원";};
+function suctionLabel(m){if(m.suctionPa!=null){const b=m.suctionPa.toLocaleString("ko-KR")+"Pa";return m.suctionNote?b+" ("+m.suctionNote+")":b;}return m.suctionNote||"—";}
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const hotdealLive=m=>!!m.hotdealUrl&&(!m.hotdealUntil||m.hotdealUntil>=todayStr());
+const hotdealEnded=m=>!!m.hotdealUrl&&!!m.hotdealUntil&&m.hotdealUntil<todayStr();
+function shopPrice(m){const p=[m.coupangPriceKrw,m.naverPriceKrw,hotdealLive(m)?m.hotdealPriceKrw:null].filter(x=>x!=null);return p.length?Math.min(...p):null;}
+const shopLowest=m=>shopPrice(m)??m.priceKrw;
+const hasBuyLink=m=>!!(m.coupangUrl||m.naverUrl||hotdealLive(m));
+function discountPct(m){const shop=shopPrice(m),base=m.launchPriceKrw??m.priceKrw;if(shop==null||base==null||shop>=base)return null;const pct=Math.round((1-shop/base)*100);return pct>=1?pct:null;}
+function checkedLabel(date){if(!date)return"";const days=Math.floor((Date.parse(todayStr())-Date.parse(date))/86400000);if(Number.isNaN(days))return date+" 확인";if(days<=0)return"오늘 확인";if(days===1)return"어제 확인";return date+" 확인 · "+days+"일 전";}
+function ddayLabel(until){if(!until)return"기간 미정";const days=Math.round((Date.parse(until)-Date.parse(todayStr()))/86400000);if(Number.isNaN(days))return"~"+until;if(days<0)return"종료";if(days===0)return"오늘까지";return"D-"+days+" · ~"+until;}
+function brands(){const map=new Map();for(const m of state.models){const cur=map.get(m.brand)??{brand:m.brand,brandEn:m.brandEn,count:0};cur.count++;map.set(m.brand,cur);}return[...map.values()].sort((a,b)=>b.count-a.count);}
+function filtered(){const q=state.query.trim().toLowerCase();const list=state.models.filter(m=>{
+  if(state.brand&&m.brand!==state.brand)return false;
+  if(q&&!(m.brand+" "+m.brandEn+" "+m.model).toLowerCase().includes(q))return false;
+  for(const k of state.dock)if(!m[k])return false;
+  if(state.mops.size&&![...state.mops].some(t=>m.mopType.includes(t)))return false;
+  if(state.hotdealOnly&&!hotdealLive(m))return false;
+  if(state.linkedOnly&&!hasBuyLink(m))return false;
+  return true;});
+  const num=(v,dir)=>v==null?(dir===1?Infinity:-Infinity):v;
+  return[...list].sort((a,b)=>{switch(state.sort){
+    case"suction":return num(b.suctionPa,-1)-num(a.suctionPa,-1);
+    case"lowest":return num(shopLowest(a),1)-num(shopLowest(b),1);
+    case"priceAsc":return num(a.launchPriceKrw,1)-num(b.launchPriceKrw,1);
+    case"priceDesc":return num(b.launchPriceKrw,-1)-num(a.launchPriceKrw,-1);
+    case"height":return num(a.heightCm,1)-num(b.heightCm,1);
+    case"runtime":return num(b.runtimeMin,-1)-num(a.runtimeMin,-1);
+    case"threshold":return num(b.thresholdCm,-1)-num(a.thresholdCm,-1);
+    case"name":return(a.brand+" "+a.model).localeCompare(b.brand+" "+b.model,"ko");
+    default:return(b.releaseYm??"").localeCompare(a.releaseYm??"");}});}
+const hotdeals=()=>state.models.filter(hotdealLive).sort((a,b)=>(a.hotdealUntil||"9999").localeCompare(b.hotdealUntil||"9999"));
+const activeFilterCount=()=>state.dock.size+state.mops.size+(state.hotdealOnly?1:0)+(state.linkedOnly?1:0);
+function photoHtml(m,cls){if(m.imageUrl)return'<img class="'+cls+'" src="'+esc(m.imageUrl)+'" alt="'+esc(m.brand+" "+m.model)+" 실제 제품 사진\" loading=\"lazy\">";
+  const hue=[...m.brandEn].reduce((a,c)=>a+c.charCodeAt(0),0)%360;
+  return'<span class="'+cls+' photo-fallback" role="img" aria-label="'+esc(m.brandEn)+' 로봇청소기 개략도"><svg viewBox="0 0 64 64" width="60%" height="60%"><circle cx="32" cy="32" r="29" fill="hsl('+hue+' 45% 90%)" stroke="hsl('+hue+' 45% 55%)" stroke-width="2.5"/><path d="M8 26a29 29 0 0 1 48 0" fill="none" stroke="hsl('+hue+' 45% 55%)" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="24" r="8" fill="#333"/><circle cx="32" cy="24" r="3.5" fill="#0064ff"/><circle cx="20" cy="44" r="3" fill="hsl('+hue+' 45% 55%)"/><circle cx="44" cy="44" r="3" fill="hsl('+hue+' 45% 55%)"/></svg></span>';}
+const verifiedHtml=m=>m.verifiedAt?'<span class="verified">✓ 공식 검증</span>':'<span class="unverified">공식 페이지 없음</span>';
+function buyButtons(m,large){
+  const shops=[{name:"쿠팡",price:m.coupangPriceKrw,url:m.coupangUrl,checked:m.coupangCheckedAt},{name:"네이버",price:m.naverPriceKrw,url:m.naverUrl,checked:m.naverCheckedAt}];
+  const lowest=shopPrice(m),anyShop=shops.some(s=>s.url||s.price!=null);
+  let h='<div class="buy">';
+  if(hotdealLive(m))h+='<a class="buy-hot" href="'+esc(m.hotdealUrl)+'" target="_blank" rel="noreferrer sponsored"><span>핫딜'+(m.hotdealStore?" · "+esc(m.hotdealStore):"")+'</span><span class="title">'+esc(m.hotdealTitle||m.brand+" "+m.model)+'</span>'+(m.hotdealPriceKrw!=null?"<span>"+won(m.hotdealPriceKrw)+"</span>":"")+'<span>'+ddayLabel(m.hotdealUntil)+'</span></a>';
+  if(hotdealEnded(m))h+='<p class="buy-empty">핫딜 종료 ('+esc(m.hotdealUntil)+'까지였어요) — 아래 가격을 확인해 주세요.</p>';
+  if(anyShop){h+='<div class="buy-shops'+(large?" large":"")+'">';
+    for(const s of shops){const isLowest=s.price!=null&&lowest!=null&&s.price===lowest;
+      const inner=large
+        ?'<span class="name">'+s.name+'에서 보기'+(isLowest?' <span class="lowest-tag">최저</span>':"")+'</span><span class="price">'+(s.price!=null?won(s.price):s.url?"가격 확인":"링크 준비 중")+'</span><span class="checked">'+(s.url?(checkedLabel(s.checked)||"링크 등록됨"):"발급 링크 등록 예정")+'</span>'
+        :'<span class="row"><span class="name">'+s.name+(isLowest?' <span class="lowest-tag">최저</span>':"")+'</span><span class="price">'+(s.price!=null?won(s.price):s.url?"가격 확인":"준비 중")+'</span></span>';
+      const cls="shop"+(large?" large":"")+(isLowest?" lowest":"");
+      h+=s.url?'<a class="'+cls+'" href="'+esc(s.url)+'" target="_blank" rel="noreferrer sponsored" aria-label="'+esc(m.brand+" "+m.model+" "+s.name)+'에서 보기">'+inner+'</a>'
+               :'<span class="'+cls+' disabled" aria-disabled="true">'+inner+'</span>';}
+    h+='</div>';}
+  else if(!hotdealLive(m))h+='<p class="buy-empty">쿠팡·네이버 가격 링크 준비 중이에요. 위 참고가를 먼저 봐 주세요.</p>';
+  return h+'</div>';}
+function cardHtml(m){
+  const caps=[["자동비움",m.autoEmpty],["온수세척",m.hotWash],["열풍건조",m.heatedDry],["스팀살균",m.steam],["직배수형",m.plumbing],["AI회피",m.aiAvoid],["문턱 4cm+",(m.thresholdCm??0)>=4],["슬림 8.1cm-",m.heightCm!=null&&m.heightCm<=8.1]].filter(c=>c[1]);
+  const shop=shopPrice(m),pct=discountPct(m),mainPrice=shop??m.priceKrw??m.launchPriceKrw;
+  const priceLabel=shop!=null?"최저가":m.priceKrw!=null?"참고가":"출시가";
+  const compared=state.compareIds.includes(m.id);
+  let h='<article class="card"><div class="photo-box">';
+  h+='<button type="button" class="photo-btn" data-action="detail" data-id="'+m.id+'" aria-label="'+esc(m.brand+" "+m.model)+' 상세 보기">'+photoHtml(m,"photo")+'</button>';
+  h+='<div class="badges">'+(hotdealLive(m)?'<span class="badge hot">핫딜 '+ddayLabel(m.hotdealUntil)+'</span>':"")+(pct!=null?'<span class="badge pct">'+pct+'% 할인</span>':"")+'</div>';
+  h+='<button type="button" class="compare-btn'+(compared?" on":"")+'" data-action="compare" data-id="'+m.id+'" aria-pressed="'+compared+'">'+(compared?"✓ 비교 중":"+ 비교")+'</button></div>';
+  h+='<div class="card-body"><p class="meta"><span class="brand">'+esc(m.brand)+'</span><span>'+(m.releaseYm?esc(m.releaseYm)+" 출시":"출시 미확인")+'</span>'+verifiedHtml(m)+'</p>';
+  h+='<button type="button" class="model-name" data-action="detail" data-id="'+m.id+'">'+esc(m.model)+'</button>';
+  h+='<p class="feature" title="'+esc(m.feature)+'">'+esc(m.feature||m.mopType||" ")+'</p>';
+  h+='<dl class="spec-mini">'
+    +'<div><dt>흡입력</dt><dd title="'+esc(suctionLabel(m))+'">'+esc(suctionLabel(m))+'</dd></div>'
+    +'<div><dt>높이</dt><dd>'+(m.heightCm!=null?m.heightCm+"cm":"—")+'</dd></div>'
+    +'<div><dt>문턱</dt><dd>'+(m.thresholdCm!=null?m.thresholdCm+"cm":"—")+'</dd></div>'
+    +'<div><dt>사용시간</dt><dd>'+fmt(m.runtimeMin,"분")+'</dd></div></dl>';
+  if(caps.length)h+='<ul class="caps" aria-label="기능 요약">'+caps.map(c=>"<li>"+c[0]+"</li>").join("")+'</ul>';
+  h+='<div class="price-zone">';
+  const base=m.launchPriceKrw??m.priceKrw;
+  if(pct!=null&&base!=null)h+='<p class="strike"><s>'+won(base)+'</s> '+(m.launchPriceKrw!=null?"출시가":"참고가")+'</p>';
+  h+='<p class="main-price">'+(pct!=null?'<span class="pct">'+pct+'%</span>':"")+'<span class="won">'+(mainPrice!=null?won(mainPrice):"가격 미확인")+'</span><span class="label">'+priceLabel+'</span></p>';
+  if(m.priceNote&&shop==null)h+='<p class="price-note" title="'+esc(m.priceNote)+'">'+esc(m.priceNote)+'</p>';
+  h+=buyButtons(m,false);
+  h+='<div class="card-foot"><span>'+(m.launchPriceKrw!=null?"출시가 "+manwon(m.launchPriceKrw):"출시가 미확인")+'</span></div>';
+  return h+'</div></div></article>';}
+const DETAIL_ROWS=[
+ ["브랜드",m=>m.brand+" ("+m.brandEn+")"],
+ ["출시",m=>m.releaseYm??"미확인"],
+ ["출시가격",m=>m.launchPriceKrw!=null?won(m.launchPriceKrw):"미확인"],
+ ["참고가격",m=>(m.priceKrw!=null?won(m.priceKrw):"미확인")+(m.priceNote?" · "+m.priceNote:"")],
+ ["쿠팡가",m=>m.coupangPriceKrw!=null?won(m.coupangPriceKrw)+(m.coupangCheckedAt?" ("+checkedLabel(m.coupangCheckedAt)+")":""):m.coupangUrl?"링크에서 확인":"링크 준비 중"],
+ ["네이버가",m=>m.naverPriceKrw!=null?won(m.naverPriceKrw)+(m.naverCheckedAt?" ("+checkedLabel(m.naverCheckedAt)+")":""):m.naverUrl?"링크에서 확인":"링크 준비 중"],
+ ["핫딜",m=>hotdealLive(m)?(m.hotdealStore+" "+m.hotdealTitle+" "+(m.hotdealPriceKrw!=null?won(m.hotdealPriceKrw):"")+" ("+ddayLabel(m.hotdealUntil)+")").trim():hotdealEnded(m)?"종료 ("+m.hotdealUntil+")":"없음"],
+ ["흡입력",suctionLabel],
+ ["배터리 / 사용시간",m=>fmt(m.batteryMah,"mAh")+" / "+fmt(m.runtimeMin,"분")],
+ ["먼지통",m=>fmt(m.dustbinMl,"ml")],
+ ["물걸레",m=>m.mopType||"—"],
+ ["내비게이션·회피",m=>m.navigation||"—"],
+ ["도크",m=>m.dockFeatures||"—"],
+ ["문턱 넘기",m=>m.thresholdCm!=null?m.thresholdCm+"cm "+m.thresholdNote:"—"],
+ ["본체 높이 / 무게",m=>(m.heightCm!=null?m.heightCm+"cm":"—")+" / "+(m.weightKg!=null?m.weightKg+"kg":"—")],
+ ["본체 크기",m=>m.dimensions||"—"],
+ ["도크 크기",m=>m.dockDimensions||"—"],
+ ["특징",m=>m.feature||"—"],
+ ["공식 검증",m=>m.verifiedAt?m.verifiedAt+" 제조사 공식 홈페이지 대조":"공식 한국 페이지 없음 — 비공식 자료 기준"]];
+function modalHtml(title,body){return'<div class="modal-bg" data-action="close-modal-bg"><div class="modal" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="modal-head"><h2>'+esc(title)+'</h2><button type="button" class="close" data-action="close-modal" aria-label="닫기">✕</button></div>'+body+'</div></div>';}
+function openDetail(m){
+  const pct=discountPct(m),shop=shopPrice(m),base=m.launchPriceKrw??m.priceKrw;
+  let h='<div class="detail-photo">'+photoHtml(m,"")+(hotdealLive(m)?'<span class="badge hot">핫딜 '+ddayLabel(m.hotdealUntil)+'</span>':"")+'</div>';
+  h+='<p class="meta" style="margin-top:1rem;font-size:13px"><span class="brand">'+esc(m.brand+" · "+m.brandEn)+'</span><span>'+(m.releaseYm?esc(m.releaseYm)+" 출시":"출시 미확인")+'</span>'+verifiedHtml(m)+'</p>';
+  if(m.feature)h+='<p class="detail-feature">'+esc(m.feature)+'</p>';
+  h+='<div class="price-box">';
+  if(pct!=null&&base!=null)h+='<p class="strike"><s>'+won(base)+'</s> '+(m.launchPriceKrw!=null?"출시가":"참고가")+'</p>';
+  h+='<p class="main-price">'+(pct!=null?'<span class="pct">'+pct+'%</span>':"")+'<span class="won">'+won(shop??m.priceKrw??m.launchPriceKrw)+'</span><span class="label">'+(shop!=null?"쿠팡·네이버 최저가":m.priceKrw!=null?"참고가":"출시가")+'</span></p>';
+  if(m.priceNote)h+='<p class="price-note" style="white-space:normal">'+esc(m.priceNote)+'</p>';
+  h+=buyButtons(m,true);
+  h+='<p class="disclosure" style="padding-top:.6rem">쿠팡 파트너스 및 네이버 쇼핑 커넥트 활동의 일환으로 구매 시 일정액의 수수료를 제공받을 수 있습니다.</p></div>';
+  h+='<h3 style="margin:1.5rem 0 0;font-size:1rem;font-weight:800">상세 스펙</h3><dl class="detail-rows">'
+    +DETAIL_ROWS.map(r=>'<div class="detail-row"><dt>'+r[0]+'</dt><dd>'+esc(r[1](m))+'</dd></div>').join("")+'</dl>';
+  if(m.sourceUrl)h+='<p class="source">'+(m.verifiedAt?"공식 출처":"비공식 출처")+': <a href="'+esc(m.sourceUrl)+'" target="_blank" rel="noreferrer">'+esc(m.sourceUrl)+'</a></p>';
+  $("modal-root").innerHTML=modalHtml(m.brand+" "+m.model,h);}
+function openCompare(){
+  const models=state.compareIds.map(id=>state.models.find(m=>m.id===id)).filter(Boolean);
+  if(models.length<2)return;
+  let h='<table class="compare"><thead><tr><th class="row-label">항목</th>'
+    +models.map(m=>"<th>"+photoHtml(m,"")+'<span class="c-brand">'+esc(m.brand)+'</span><span class="c-model">'+esc(m.model)+"</span></th>").join("")
+    +"</tr></thead><tbody>"
+    +DETAIL_ROWS.slice(1).map(r=>'<tr><th class="row-label">'+r[0]+"</th>"+models.map(m=>"<td>"+esc(r[1](m))+"</td>").join("")+"</tr>").join("")
+    +'</tbody></table><p class="disclosure">흡입력 Pa는 제조사 실험실 수치예요. W 표기(삼성·LG)와 직접 비교하지 마세요.</p>';
+  $("modal-root").innerHTML=modalHtml("사양비교",h);}
+function render(){
+  const ms=state.models,bs=brands(),list=filtered(),deals=hotdeals();
+  const pageCount=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
+  const page=Math.min(state.page,pageCount);state.page=page;
+  const items=list.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
+  $("notice").innerHTML=state.notice?'<p class="notice" role="status">'+esc(state.notice)+"</p>":"";
+  $("banner-title").textContent=state.brand?state.brand+" 로봇청소기":"로봇청소기, 스펙부터 가격까지 한 번에 비교";
+  $("stats").innerHTML=[["전체 모델",ms.length+"개"],["브랜드",bs.length+"곳"],["공식 검증",ms.filter(m=>m.verifiedAt).length+"개"],["구매 링크",ms.filter(hasBuyLink).length+"개"]]
+    .map(s=>"<div><dt>"+s[0]+"</dt><dd>"+s[1]+"</dd></div>").join("");
+  $("brands").innerHTML='<button type="button" class="brand-chip'+(state.brand===null?" on":"")+'" data-action="brand" data-brand="" aria-pressed="'+(state.brand===null)+'">전체 '+ms.length+"</button>"
+    +bs.map(b=>'<button type="button" class="brand-chip'+(state.brand===b.brand?" on":"")+'" data-action="brand" data-brand="'+esc(b.brand)+'" aria-pressed="'+(state.brand===b.brand)+'">'+esc(b.brand)+" "+b.count+"</button>").join("");
+  const navHot=$("nav-hotdeal");
+  navHot.textContent="핫딜"+(deals.length?" "+deals.length:"");
+  navHot.className=state.hotdealOnly?"on":"";navHot.setAttribute("aria-pressed",state.hotdealOnly);
+  const navCmp=$("nav-compare");
+  navCmp.textContent="사양비교"+(state.compareIds.length?" "+state.compareIds.length:"");
+  navCmp.disabled=state.compareIds.length<2;
+  $("hotdeals").innerHTML=deals.length?'<section class="hotdeals" aria-label="진행 중 핫딜"><h2>지금 진행 중인 핫딜 '+deals.length+'건</h2><div class="hotdeal-grid">'
+    +deals.map(m=>'<a class="hotdeal-card" href="'+esc(m.hotdealUrl)+'" target="_blank" rel="noreferrer sponsored"><span class="badge hot">핫딜</span> '
+      +(m.hotdealStore?"<b>"+esc(m.hotdealStore)+"</b> ":"")+'<span style="color:var(--dim);font-size:12px">'+ddayLabel(m.hotdealUntil)+'</span>'
+      +'<span style="display:block;margin-top:.35rem;font-size:14px;font-weight:700">'+esc(m.brand+" "+m.model)+'</span>'
+      +'<span style="display:block;font-size:13px;color:var(--dim)">'+esc(m.hotdealTitle||"핫딜 보기")
+      +(m.hotdealPriceKrw!=null?' <b style="color:var(--red)">'+won(m.hotdealPriceKrw)+"</b>":"")+"</span></a>").join("")
+    +"</div></section>":"";
+  $("count").innerHTML="<b>"+list.length+"개</b> 모델"+(list.length?' <span style="font-size:13px">('+((page-1)*PAGE_SIZE+1)+"–"+Math.min(page*PAGE_SIZE,list.length)+"번째)</span>":"");
+  const ft=$("filter-toggle"),fc=activeFilterCount();
+  ft.textContent="필터"+(fc?" "+fc:"");ft.className="filter-btn"+(fc?" on":"");ft.setAttribute("aria-expanded",state.showFilters);
+  $("filters").innerHTML=state.showFilters?'<section class="filters" aria-label="상세 필터">'
+    +'<div class="filter-group"><span class="t">도크 기능</span>'+DOCK_FILTERS.map(f=>'<button type="button" class="fchip'+(state.dock.has(f[0])?" on":"")+'" data-action="dock" data-key="'+f[0]+'" aria-pressed="'+state.dock.has(f[0])+'">'+(state.dock.has(f[0])?"✓ ":"")+f[1]+"</button>").join("")+"</div>"
+    +'<div class="filter-group"><span class="t">물걸레 방식</span>'+MOP_FILTERS.map(t=>'<button type="button" class="fchip'+(state.mops.has(t)?" on":"")+'" data-action="mop" data-key="'+t+'" aria-pressed="'+state.mops.has(t)+'">'+(state.mops.has(t)?"✓ ":"")+t+"형</button>").join("")+"</div>"
+    +'<div class="filter-group"><span class="t">가격·링크</span>'
+    +'<button type="button" class="fchip'+(state.hotdealOnly?" on":"")+'" data-action="hotdeal-only" aria-pressed="'+state.hotdealOnly+'">'+(state.hotdealOnly?"✓ ":"")+"핫딜만 보기"+(deals.length?" "+deals.length:"")+"</button>"
+    +'<button type="button" class="fchip'+(state.linkedOnly?" on":"")+'" data-action="linked-only" aria-pressed="'+state.linkedOnly+'">'+(state.linkedOnly?"✓ ":"")+"쿠팡·네이버 링크 있는 모델만</button></div>"
+    +(fc?'<button type="button" class="clear" data-action="clear-filters">필터 모두 지우기</button>':"")
+    +"</section>":"";
+  $("grid").innerHTML=ms.length===0?'<div class="empty">아직 등록된 모델이 없어요.</div>'
+    :list.length===0?'<div class="empty">조건에 맞는 모델이 없어요.<br><button type="button" class="clear" data-action="reset-all">검색·필터 초기화</button></div>'
+    :'<div class="grid">'+items.map(cardHtml).join("")+"</div>";
+  if(list.length>PAGE_SIZE){
+    const pages=Array.from({length:pageCount},(_,i)=>i+1).filter(p=>p===1||p===pageCount||Math.abs(p-page)<=1);
+    let h='<nav class="pagination" aria-label="페이지"><button type="button" class="page-btn nav" data-action="page" data-page="'+(page-1)+'"'+(page<=1?" disabled":"")+">이전</button>";
+    pages.forEach((p,i)=>{if(i>0&&pages[i-1]!==p-1)h+='<span style="color:var(--dim)">…</span>';
+      h+='<button type="button" class="page-btn'+(p===page?" on":"")+'" data-action="page" data-page="'+p+'"'+(p===page?' aria-current="page"':"")+">"+p+"</button>";});
+    h+='<button type="button" class="page-btn nav" data-action="page" data-page="'+(page+1)+'"'+(page>=pageCount?" disabled":"")+">다음</button></nav>";
+    $("pagination").innerHTML=h;
+  }else $("pagination").innerHTML="";
+  const latest=[...ms].filter(m=>m.releaseYm).sort((a,b)=>(b.releaseYm??"").localeCompare(a.releaseYm??"")).slice(0,8);
+  $("latest").innerHTML=latest.length?'<section class="latest" aria-label="최근 출시 모델"><h2>최근 출시 모델</h2><ul>'
+    +latest.map(m=>'<li><button type="button" data-action="detail" data-id="'+m.id+'">'
+      +(m.imageUrl?'<img src="'+esc(m.imageUrl)+'" alt="'+esc(m.brand+" "+m.model)+' 실제 제품 사진" loading="lazy">':'<span class="thumb-fallback"></span>')
+      +'<span class="info"><span class="name">'+esc(m.brand+" "+m.model)+'</span><span class="sub">'+esc(m.releaseYm)+' 출시</span></span>'
+      +'<span class="launch">'+(m.launchPriceKrw!=null?manwon(m.launchPriceKrw):"출시가 미확인")+"</span></button></li>").join("")
+    +"</ul></section>":"";
+  const cmp=state.compareIds.map(id=>ms.find(m=>m.id===id)).filter(Boolean);
+  $("tray").innerHTML=cmp.length?'<div class="tray"><div class="wrap"><p>비교 '+cmp.length+"/3<span>"+esc(cmp.map(m=>m.model).join(" vs "))+'</span></p>'
+    +'<button type="button" class="btn outline" data-action="clear-compare">비우기</button>'
+    +'<button type="button" class="btn solid" data-action="show-compare"'+(cmp.length<2?" disabled":"")+">사양비교 보기</button></div></div>":"";}
+function clearFilters(){state.dock.clear();state.mops.clear();state.hotdealOnly=false;state.linkedOnly=false;state.page=1;}
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-action]");if(!el)return;
+  const action=el.dataset.action;
+  if(action==="brand"){const b=el.dataset.brand||null;state.brand=state.brand===b?null:b;state.page=1;render();}
+  else if(action==="dock"){const k=el.dataset.key;state.dock.has(k)?state.dock.delete(k):state.dock.add(k);state.page=1;render();}
+  else if(action==="mop"){const k=el.dataset.key;state.mops.has(k)?state.mops.delete(k):state.mops.add(k);state.page=1;render();}
+  else if(action==="hotdeal-only"){state.hotdealOnly=!state.hotdealOnly;state.page=1;render();}
+  else if(action==="linked-only"){state.linkedOnly=!state.linkedOnly;state.page=1;render();}
+  else if(action==="clear-filters"){clearFilters();render();}
+  else if(action==="reset-all"){clearFilters();state.brand=null;state.query="";$("search-name").value="";render();}
+  else if(action==="page"){state.page=Number(el.dataset.page);render();window.scrollTo({top:0,behavior:"smooth"});}
+  else if(action==="detail"){const m=state.models.find(x=>x.id===Number(el.dataset.id));if(m)openDetail(m);}
+  else if(action==="compare"){const id=Number(el.dataset.id);
+    if(state.compareIds.includes(id))state.compareIds=state.compareIds.filter(x=>x!==id);
+    else if(state.compareIds.length>=3)state.notice="비교는 최대 3개까지예요.";
+    else{state.compareIds.push(id);state.notice="";}
+    render();}
+  else if(action==="clear-compare"){state.compareIds=[];render();}
+  else if(action==="show-compare"){openCompare();}
+  else if(action==="close-modal"){$("modal-root").innerHTML="";}
+  else if(action==="close-modal-bg"&&e.target===el){$("modal-root").innerHTML="";}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("modal-root").innerHTML="";});
+$("search-name").addEventListener("input",e=>{state.query=e.target.value;state.page=1;render();});
+$("sort").innerHTML=SORTS.map(s=>'<option value="'+s[0]+'">'+s[1]+"</option>").join("");
+$("sort").addEventListener("change",e=>{state.sort=e.target.value;state.page=1;render();});
+$("filter-toggle").addEventListener("click",()=>{state.showFilters=!state.showFilters;render();});
+$("nav-hotdeal").addEventListener("click",()=>{state.hotdealOnly=!state.hotdealOnly;state.page=1;render();});
+$("nav-compare").addEventListener("click",openCompare);
+$("grid").innerHTML='<p style="padding:4rem 0;text-align:center;font-weight:600;color:var(--dim)">불러오는 중…</p>';
+fetch("data.json").then(r=>{if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(data=>{state.models=data.models??data;render();})
+  .catch(()=>{$("grid").innerHTML='<div class="empty">목록을 불러오지 못했어요. data.json이 같은 폴더에 있는지 확인해 주세요.</div>';});
+</script>
+</body>
+</html>
